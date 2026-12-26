@@ -31,3 +31,13 @@ Leave eager startup off. Keep the checkout and Node path available. Start a fres
 Ask an agent to notify you on Telegram. Its `telegram_notify` tool accepts only a message (1–3500 characters). T3 supplies the origin through `T3CODE_THREAD_ID`. Never set this to a fixed ID in server settings. The relay rejects missing context and gateway loops. It passes text on stdin to the T3 CLI and never reads Telegram credentials. Success means T3 accepted the request. Delivery still requires the gateway agent to process it.
 
 For a live check, request a notification from a non-gateway thread, then reply to that specific message in Telegram. Confirm the response reaches the original thread.
+
+### Existing sessions
+
+If the session has a stale MCP tool list, run the same relay from the T3 shell with a quoted heredoc. Install a local wrapper named `telegram_notify` that runs the MCP command with the same arguments followed by `--stdin`. The wrapper inherits the calling thread ID. No Telegram credentials are required.
+
+```sh
+~/.local/bin/telegram_notify <<'MESSAGE'
+Ready for review.
+MESSAGE
+```

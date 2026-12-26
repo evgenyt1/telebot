@@ -37,3 +37,14 @@ for(const source of ['',gateway,'--help','bad\nid']) test('rejects unusable cont
   assert.equal((await send('test')).isError,true)
   assert.equal(existsSync(cli+'.input'),false)
 })
+
+test('stdin fallback preserves the source and rejects empty messages',async t=>{
+  const {spawnSync}=await import('node:child_process')
+  const source='mcp:launch:'+randomUUID()
+  const {cli}=await connect(t,source)
+  const run=input=>spawnSync(process.execPath,[join(import.meta.dirname,'relay.mjs'),gateway,cli,'--stdin'],{input,env:{...process.env,T3CODE_THREAD_ID:source}})
+  assert.equal(run('  ').status,1)
+  assert.equal(existsSync(cli+'.input'),false)
+  assert.equal(run('Hello\n').status,0)
+  assert.deepEqual(JSON.parse(readFileSync(cli+'.input','utf8').split('\n')[1]),{sourceThread:source,message:'Hello'})
+})
