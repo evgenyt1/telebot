@@ -1,15 +1,19 @@
 # Telebot
 
-Telebot will give you one private Telegram conversation with a dedicated T3 Code agent.
+A local bridge between one private Telegram chat and one T3 Code gateway thread. The listener forwards owner text to the gateway. The agent answers on Telegram and handles requests from other threads.
 
-## Planned workflow
+## Run locally
 
-- Other T3 threads ask Telebot to relay a message. Each relay identifies the project and thread.
-- Reply to a relay to send instructions back to its original thread through Telebot.
-- Address Telebot directly to coordinate work across threads. If the destination is unclear, Telebot asks before forwarding.
+Use Node.js 26 and a running T3 Code installation with the `t3` CLI on PATH.
+Keep `~/.config/telebot` private (0700), with these files readable only by you (0600).
 
-## Local setup
+- `token` contains the BotFather token.
+- `config.json` contains numeric `owner` (verified private sender ID), string `thread` (gateway thread ID), and numeric `offset` (the verified pairing update ID plus one).
 
-The planned macOS service will use Telegram long polling and store reply mappings locally. Only the paired owner's private chat will be accepted. Keep the bot token and pairing data outside the checkout.
+Run `node --test`, then `node telebot.mjs listen` from the checkout. Use one listener per bot and no webhook. SQLite stores the polling cursor and reply destinations. Failed T3 submissions retry and can duplicate a message if the acknowledgement was lost. Only text messages are supported.
 
-This repository currently contains the project outline. The service and T3 integration are pending.
+## Relay a message
+
+Ask the gateway thread via t3_thread_send to relay a message, including the originating thread ID, project, and display name. The gateway sends plain text via stdin to `node telebot.mjs send [origin-thread-id]`. Replies carry that destination back to the gateway. See [agent instructions](AGENTS.md).
+
+The gateway has the permissions of its T3 agent. The private chat and local account must both be trusted.
