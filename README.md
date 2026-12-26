@@ -17,3 +17,17 @@ Run `node --test`, then `node telebot.mjs listen` from the checkout. Use one lis
 Ask the gateway thread via t3_thread_send to relay a message, including the originating thread ID, project, and display name. The gateway sends plain text via stdin to `node telebot.mjs send [origin-thread-id]`. Replies carry that destination back to the gateway. See [agent instructions](AGENTS.md).
 
 The gateway has the permissions of its T3 agent. The private chat and local account must both be trusted.
+
+## T3 environment tool
+
+Run `npm ci --ignore-scripts` in this checkout. Register an environment-wide stdio MCP server named `telebot` using T3's MCP settings. Use the absolute Node executable as the command. Supply these arguments in order:
+
+1. Absolute path to `relay.mjs`
+2. Gateway thread ID from your local configuration
+3. Absolute path to the T3 CLI
+
+Leave eager startup off. Keep the checkout and Node path available. Start a fresh provider session if the tool list is stale.
+
+Ask an agent to notify you on Telegram. Its `telegram_notify` tool accepts only a message (1–3500 characters). T3 supplies the origin through `T3CODE_THREAD_ID`. Never set this to a fixed ID in server settings. The relay rejects missing context and gateway loops. It passes text on stdin to the T3 CLI and never reads Telegram credentials. Success means T3 accepted the request. Delivery still requires the gateway agent to process it.
+
+For a live check, request a notification from a non-gateway thread, then reply to that specific message in Telegram. Confirm the response reaches the original thread.
